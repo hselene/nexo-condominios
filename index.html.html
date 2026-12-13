@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="vitals">
+  <title>NEXO | Condominios — Habilitación asistida para comités autoadministrados</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --primary-hover: #0b616c;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgba(27, 43, 51, 0.05), 0 4px 12px rgba(27, 43, 51, 0.05);
+      --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--focus);
+
+      /* Shared semantic tokens */
+      --positive: #2e7d4f;
+      --positive-container: #e8f4ec;
+      --warning: #b86e00;
+      --warning-container: #fdf4e3;
+      --on-warning-container: #734200;
+      --error-container: #fceceb;
+      --focus: #0f7c8a;
+
+      /* Compact & proportional type scale */
+      --display-size:  clamp(1.625rem, 1.3rem + 1.2vw, 2.15rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.55rem);
+      --subhead-size:  clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --body-size:     clamp(0.9375rem, 0.91rem + 0.12vw, 1rem);
+      --label-size:    0.75rem;
+
+      /* Spacing scale (compact rhythm) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 0.875rem;
+      --space-lg: 1.25rem;
+      --space-xl: 2rem;
+      --space-2xl: 2.75rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 200ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: var(--space-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .skip-link:focus {
+      left: var(--space-md);
+    }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+    .container * { min-width: 0; }
+
+    /* Header & navigation */
+    .site-header {
+      border-bottom: var(--card-border);
+      background: var(--background);
+      padding: var(--space-md) 0;
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .brand-mark {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      text-decoration: none;
+    }
+    .brand-mark span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs) var(--space-md);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-link {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-xs) var(--space-xs);
+      border-bottom: 2px solid transparent;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.12;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.18;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+    .lede {
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+      max-width: 62ch;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-primary-container);
+      margin-bottom: var(--space-xs);
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chips & Status cards */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--rounded-full);
+      background: var(--positive-container);
+      color: var(--secondary);
+      line-height: 1.3;
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="alert"] {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .chip[data-status="warn"] {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+
+    .card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-md);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-low);
+    }
+    .btn-ghost {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Bands & sections */
+    .section {
+      padding: var(--space-xl) 0;
+    }
+    .section-wash {
+      background: var(--surface-container-low);
+      border-top: var(--card-border);
+      border-bottom: var(--card-border);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Hero */
+    .hero {
+      padding: var(--space-xl) 0;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .metric-mini {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .metric-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .metric-lbl {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: 0.15rem;
+      line-height: 1.3;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .clean-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .clean-list li {
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+
+    /* Resources bar */
+    .resource-panel {
+      margin-top: var(--space-lg);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .resource-detail {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* 4-step interactive flow */
+    .flow-shell {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--card-lift);
+      overflow: hidden;
+    }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--card-border);
+      background: var(--surface-container-low);
+    }
+    .step-tab {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 48px;
+      background: transparent;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .step-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .step-tab[aria-selected="true"] {
+      background: var(--background);
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-tab[aria-selected="true"] .step-num {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .step-tab[data-done="true"] .step-num {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .flow-body {
+      padding: var(--space-lg);
+    }
+    .flow-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+
+    /* Inputs & forms */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .input-control, .textarea-control {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      min-height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .input-control:focus, .textarea-control:focus {
+      border-color: var(--primary);
+    }
+    .input-compact {
+      min-height: 38px;
+      padding: 0.35rem 0.6rem;
+      width: 100px;
+    }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-sm);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .data-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    .data-table th.num, .data-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .data-table tr.total-row td {
+      font-weight: 700;
+      background: var(--surface-container-low);
+      border-top: 1px solid var(--outline);
+    }
+
+    /* Callouts & feedback */
+    .callout {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.9rem;
+      margin-top: var(--space-md);
+    }
+    .callout[data-status="alert"] {
+      background: var(--error-container);
+      border-left-color: var(--error);
+      color: var(--error);
+    }
+    .callout[data-status="ok"] {
+      background: var(--positive-container);
+      border-left-color: var(--tertiary);
+      color: var(--secondary);
+    }
+
+    /* Pricing cards & simulator */
+    .plan-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .plan-card[data-active="true"] {
+      border: 2px solid var(--primary);
+      background: var(--surface-container-low);
+      box-shadow: var(--card-lift);
+    }
+    .plan-price {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .plan-price span {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .sim-panel {
+      margin-top: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+    .summary-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.9375rem;
+    }
+    .summary-kv:last-child {
+      border-bottom: 0;
+    }
+    .summary-total {
+      padding-top: var(--space-sm);
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.125rem;
+      color: var(--on-surface);
+    }
+
+    /* Pilot range visual */
+    .range-track {
+      position: relative;
+      height: 12px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      margin: var(--space-sm) 0 var(--space-xs);
+      overflow: hidden;
+    }
+    .range-target-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--tertiary);
+      opacity: 0.25;
+    }
+    .range-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .faq-item {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      overflow: hidden;
+    }
+    .faq-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      min-height: 48px;
+      background: transparent;
+      border: 0;
+      text-align: left;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.975rem;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .faq-trigger:hover {
+      background: var(--surface-container-low);
+    }
+    .faq-icon {
+      flex-shrink: 0;
+      color: var(--primary);
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+    .faq-trigger[aria-expanded="true"] .faq-icon {
+      transform: rotate(180deg);
+    }
+    .faq-panel {
+      padding: 0 var(--space-md) var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+    }
+
+    /* Footer & Consent */
+    .site-footer {
+      background: var(--surface-container-low);
+      border-top: var(--card-border);
+      padding: var(--space-xl) 0 var(--space-lg);
+    }
+    .consent-box {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+    .consent-box input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 0.15rem;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .legal-block {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .legal-block h3 {
+      font-size: 0.95rem;
+      margin-bottom: var(--space-xs);
+    }
+    .footer-credits {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Container queries for internal cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 460px) {
+      .hero-metrics { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 900px) {
+      .hero-grid, .sim-panel { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 var(--space-md); }
+      .grid-2, .grid-4, .hero-metrics { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: 1fr; }
+      .nav-list { gap: var(--space-xs) var(--space-sm); }
+      .flow-body { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <div class="page-shell">
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-group">
+          <a href="#contenido-principal" class="brand-mark">NEXO <span>| Condominios</span></a>
+          <span class="chip" data-status="info">6 a 60 unidades · Chile</span>
+        </div>
+        <nav aria-label="Navegación principal">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#problema-solucion">Problema y solución</a></li>
+            <li><a class="nav-link" href="#beneficios-recursos">Beneficios y Ley 21.442</a></li>
+            <li><a class="nav-link" href="#flujo-habilitacion">Flujo Los Aromos</a></li>
+            <li><a class="nav-link" href="#precios">Precios</a></li>
+            <li><a class="nav-link" href="#piloto">Piloto</a></li>
+            <li><a class="nav-link" href="#faq">FAQ</a></li>
+            <li><a class="nav-link" href="#contacto">Contacto</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido-principal">
+      <!-- 1. HERO -->
+      <section class="hero" aria-labelledby="hero-titulo">
+        <div class="container hero-grid">
+          <div>
+            <p class="kicker">Plataforma para comités autoadministrados sin formación contable</p>
+            <h1 id="hero-titulo">Emite el primer gasto común de tu comunidad en 24 horas con habilitación asistida.</h1>
+            <p class="lede">
+              Configura el condominio una sola vez, valida automáticamente las alícuotas antes de cobrar y administra los gastos comunes cada mes en autoservicio con <strong>Lenguaje claro sin tecnicismos</strong>.
+            </p>
+            <div class="btn-row">
+              <a href="#flujo-habilitacion" class="btn btn-primary" onclick="focusFlowStart()">
+                Probar habilitación asistida
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <a href="#precios" class="btn btn-secondary">Simular plan en CLP</a>
+            </div>
+          </div>
+
+          <div class="status-card card-wrapper" data-status="ok">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+              <h3>Resumen operativo del comité</h3>
+              <span class="chip">Meta piloto: ≤ 24 h</span>
+            </div>
+            <p style="font-size:0.9rem; color:var(--on-surface-variant); margin-top:var(--space-xs);">
+              Diseñado para presidentes y tesoreros voluntarios de edificios y condominios pequeños en Chile.
+            </p>
+            <div class="hero-metrics">
+              <div class="metric-mini">
+                <div class="metric-val tabular">≤ 24 h</div>
+                <div class="metric-lbl">Al primer cobro verificado</div>
+              </div>
+              <div class="metric-mini">
+                <div class="metric-val tabular">100 %</div>
+                <div class="metric-lbl">Validación previa de alícuotas</div>
+              </div>
+              <div class="metric-mini">
+                <div class="metric-val tabular">$14.990</div>
+                <div class="metric-lbl">Plan Base neto/mes (6–20 u.)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PROBLEMA Y SOLUCIÓN -->
+      <section id="problema-solucion" class="section section-wash" aria-labelledby="titulo-problema">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Diagnóstico del comité</p>
+              <h2 id="titulo-problema">De planillas con errores y reclamos vecinales a una habilitación asistida en un solo flujo</h2>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="status-card" data-status="alert">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                <h3>El problema: Excel, WhatsApp y software complejo</h3>
+                <span class="chip" data-status="alert">Desgaste mensual</span>
+              </div>
+              <ul class="clean-list">
+                <li><strong>Tiempo limitado y sin formación contable:</strong> presidentes y tesoreros voluntarios cuadran cuentas de noche con riesgo de error.</li>
+                <li><strong>Alícuotas mal cargadas:</strong> porcentajes que no suman 100 % generan cobros injustos y desconfianza en la comunidad.</li>
+                <li><strong>Pagos sin identificar:</strong> transferencias enviadas sin aviso obligan a revisar la cartola bancaria una por una.</li>
+                <li><strong>Herramientas sobredimensionadas:</strong> plataformas pensadas para administradores profesionales resultan costosas y complejas para comunidades de 6 a 60 unidades.</li>
+              </ul>
+            </article>
+
+            <article class="status-card" data-status="ok">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                <h3>La solución NEXO: configurar una vez y reutilizar</h3>
+                <span class="chip">Autoservicio guiado</span>
+              </div>
+              <ul class="clean-list">
+                <li><strong>Habilitación asistida paso a paso:</strong> guía el registro de la comunidad y detecta inconsistencias antes de emitir el primer cobro.</li>
+                <li><strong>Prorrateo automático y avisos claros:</strong> calcula el gasto común exacto y notifica a cada residente por correo y WhatsApp.</li>
+                <li><strong>Pago en línea y comprobante:</strong> cada copropietario revisa su detalle desde el celular y descarga su comprobante al instante.</li>
+                <li><strong>Continuidad del comité:</strong> accesos por rol e historial ordenado para cambios de directiva sin perder respaldo.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BENEFICIOS Y RECURSOS LEY 21.442 -->
+      <section id="beneficios-recursos" class="section" aria-labelledby="titulo-beneficios">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Propuesta de valor</p>
+              <h2 id="titulo-beneficios">Beneficios concretos para el comité y sus residentes</h2>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <article class="card">
+              <span class="chip" data-status="info">Claridad</span>
+              <h3 style="margin-top:var(--space-sm);">Lenguaje claro sin tecnicismos</h3>
+              <p style="margin-top:var(--space-xs); font-size:0.9rem; color:var(--on-surface-variant);">
+                Cada paso explica en palabras cotidianas qué dato ingresar, cómo corregirlo y qué recibirá cada vecino.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="chip">Prevención</span>
+              <h3 style="margin-top:var(--space-sm);">Validación previa de alícuotas</h3>
+              <p style="margin-top:var(--space-xs); font-size:0.9rem; color:var(--on-surface-variant);">
+                Si la suma de porcentajes no llega exactamente a 100 %, NEXO avisa antes de calcular el gasto común.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="chip" data-status="info">Rapidez</span>
+              <h3 style="margin-top:var(--space-sm);">Primer cobro en 24 horas o menos</h3>
+              <p style="margin-top:var(--space-xs); font-size:0.9rem; color:var(--on-surface-variant);">
+                Importa tu listado en Excel, valida y emite el primer cobro sin semanas de implementación ni capacitaciones previas.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="chip">Respaldo</span>
+              <h3 style="margin-top:var(--space-sm);">Cuentas listas para asamblea</h3>
+              <p style="margin-top:var(--space-xs); font-size:0.9rem; color:var(--on-surface-variant);">
+                Registro ordenado de ingresos, gastos, morosidad y comprobantes con trazabilidad por cada rol.
+              </p>
+            </article>
+          </div>
+
+          <!-- Recursos Ley 21.442 -->
+          <div class="resource-panel" aria-labelledby="titulo-recursos">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <div>
+                <p class="kicker">Recursos prácticos · Cumplimiento normativo</p>
+                <h3 id="titulo-recursos">Biblioteca de apoyo alineada a la Ley 21.442 de Copropiedad Inmobiliaria</h3>
+              </div>
+              <span class="chip" data-status="info">Incluidos en la plataforma</span>
+            </div>
+
+            <div class="grid-3" style="margin-top:var(--space-md);">
+              <div class="card">
+                <h4>Plantillas de reglamento y actas</h4>
+                <p style="font-size:0.875rem; color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                  Modelos adaptados a comunidades pequeñas para ordenar asambleas y acuerdos conforme a la Ley 21.442.
+                </p>
+                <button type="button" class="btn btn-ghost" style="margin-top:var(--space-sm); min-height:40px; font-size:0.85rem;" aria-expanded="false" aria-controls="res-1" onclick="toggleResource('res-1', this)">
+                  Ver detalle del recurso
+                </button>
+                <div id="res-1" class="resource-detail" hidden>
+                  Incluye acta tipo de asamblea ordinaria, registro de asistencia y pauta de actualización del reglamento de copropiedad según exigencias vigentes de la Ley 21.442.
+                </div>
+              </div>
+
+              <div class="card">
+                <h4>Guía de alícuotas y prorrateo</h4>
+                <p style="font-size:0.875rem; color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                  Explicación simple de cómo verificar el porcentaje de cada unidad antes de cargar la planilla.
+                </p>
+                <button type="button" class="btn btn-ghost" style="margin-top:var(--space-sm); min-height:40px; font-size:0.85rem;" aria-expanded="false" aria-controls="res-2" onclick="toggleResource('res-2', this)">
+                  Ver detalle del recurso
+                </button>
+                <div id="res-2" class="resource-detail" hidden>
+                  Paso a paso en Lenguaje claro sin tecnicismos para ubicar la tabla de prorrateo en el reglamento interno y confirmar que las alícuotas sumen 100,00 %.
+                </div>
+              </div>
+
+              <div class="card">
+                <h4>Plantilla Excel y checklist mensual</h4>
+                <p style="font-size:0.875rem; color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                  Planilla de dos columnas (unidad y alícuota %) y lista de control para rendición transparente.
+                </p>
+                <button type="button" class="btn btn-ghost" style="margin-top:var(--space-sm); min-height:40px; font-size:0.85rem;" aria-expanded="false" aria-controls="res-3" onclick="toggleResource('res-3', this)">
+                  Ver detalle del recurso
+                </button>
+                <div id="res-3" class="resource-detail" hidden>
+                  Formato estandarizado compatible con el importador de NEXO, más checklist de cierre de mes con gastos, recaudación y comprobantes listos para informar a vecinos.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FLUJO INTERACTIVO EN 4 PASOS: CONDOMINIO LOS AROMOS -->
+      <section id="flujo-habilitacion" class="section section-wash" aria-labelledby="titulo-flujo">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Demostración interactiva del sistema</p>
+              <h2 id="titulo-flujo">Habilitación asistida en 4 pasos: caso Condominio Los Aromos</h2>
+              <p class="lede">
+                Recorre cómo Jorge, presidente de un comité voluntario de 6 unidades, corrige un error de alícuota y emite el primer cobro en 24 horas o menos.
+              </p>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="resetFlowDemo()">Restablecer simulación</button>
+          </div>
+
+          <div class="flow-shell">
+            <div class="stepper" role="tablist" aria-label="Pasos de habilitación asistida">
+              <button type="button" class="step-tab" role="tab" id="tab-step-1" aria-selected="true" aria-controls="panel-step-1" data-step="1" onclick="goToFlowStep(1)" onkeydown="handleStepperKey(event, 1)">
+                <span class="step-num">1</span>
+                <span>Comunidad</span>
+              </button>
+              <button type="button" class="step-tab" role="tab" id="tab-step-2" aria-selected="false" aria-controls="panel-step-2" data-step="2" onclick="goToFlowStep(2)" onkeydown="handleStepperKey(event, 2)">
+                <span class="step-num">2</span>
+                <span>Alícuotas</span>
+              </button>
+              <button type="button" class="step-tab" role="tab" id="tab-step-3" aria-selected="false" aria-controls="panel-step-3" data-step="3" onclick="goToFlowStep(3)" onkeydown="handleStepperKey(event, 3)">
+                <span class="step-num">3</span>
+                <span>Primer cobro</span>
+              </button>
+              <button type="button" class="step-tab" role="tab" id="tab-step-4" aria-selected="false" aria-controls="panel-step-4" data-step="4" onclick="goToFlowStep(4)" onkeydown="handleStepperKey(event, 4)">
+                <span class="step-num">4</span>
+                <span>Confirmación</span>
+              </button>
+            </div>
+
+            <div class="flow-body">
+              <div class="flow-meta-bar">
+                <span id="flow-step-indicator" class="field-label">Asistente de habilitación · Paso 1 de 4</span>
+                <div style="display:flex; gap:var(--space-xs); align-items:center; flex-wrap:wrap;">
+                  <span class="chip" data-status="info">Datos ficticios · Caso simulado</span>
+                  <span id="flow-validation-chip" class="chip" data-status="alert">Alícuota pendiente: 95,00 %</span>
+                </div>
+              </div>
+
+              <!-- Step 1 -->
+              <div id="panel-step-1" role="tabpanel" aria-labelledby="tab-step-1">
+                <h3>Paso 1 · Registrar los datos básicos de la comunidad</h3>
+                <p style="color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                  Jorge inicia la habilitación asistida de su condominio en <strong>Lenguaje claro sin tecnicismos</strong>. La configuración se realiza una sola vez.
+                </p>
+                <div class="grid-2" style="margin-top:var(--space-md);">
+                  <div class="field-group">
+                    <label class="field-label" for="flow-community-name">Nombre de la comunidad</label>
+                    <input type="text" id="flow-community-name" class="input-control" value="Condominio Los Aromos" oninput="updateFlowCommunityName(this.value)">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="flow-unit-count">Cantidad de unidades habitacionales</label>
+                    <input type="text" id="flow-unit-count" class="input-control tabular" value="6 unidades (101 a 106)" readonly aria-describedby="flow-unit-hint">
+                    <span id="flow-unit-hint" class="field-hint">Ejemplo fijo del caso Condominio Los Aromos.</span>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" onclick="goToFlowStep(2)">Continuar a carga de alícuotas</button>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div id="panel-step-2" role="tabpanel" aria-labelledby="tab-step-2" hidden>
+                <h3>Paso 2 · Importar planilla y validar alícuotas (<span id="flow-file-label">Unidades_Los_Aromos.xlsx</span>)</h3>
+                <p style="color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                  Las alícuotas indican qué porcentaje del gasto común corresponde a cada unidad. NEXO revisa que la suma sea exactamente <strong>100,00 %</strong> antes de calcular.
+                </p>
+
+                <div class="data-table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Unidad</th>
+                        <th class="num">Alícuota (%)</th>
+                        <th>Estado</th>
+                        <th>Detalle de validación</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Unidades 101 a 105 (5 unidades)</td>
+                        <td class="num">16,00 % c/u</td>
+                        <td><span class="chip">Válido</span></td>
+                        <td>Subtotal de cinco unidades: 80,00 %</td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <label class="field-label" for="input-alicuota-106" style="font-size:0.875rem;">Unidad 106 (editable)</label>
+                        </td>
+                        <td class="num">
+                          <input type="number" id="input-alicuota-106" class="input-control input-compact tabular" value="15" min="1" max="50" step="0.5" oninput="updateUnit106Rate(this.value)" style="display:inline-block; text-align:right;">
+                        </td>
+                        <td><span id="u106-status-chip" class="chip" data-status="alert">Revisar</span></td>
+                        <td id="u106-detail-text">Alícuota ingresada en el archivo de ejemplo (faltan 5,00 %).</td>
+                      </tr>
+                      <tr class="total-row">
+                        <td>Total de alícuotas (6 unidades)</td>
+                        <td class="num" id="alicuota-total-cell">95,00 %</td>
+                        <td><span id="total-status-chip" class="chip" data-status="alert">Incompleto</span></td>
+                        <td id="total-detail-text">Debe sumar 100,00 % para habilitar el cobro.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div id="step2-feedback" class="callout" data-status="alert" role="status" aria-live="polite">
+                  <strong>Corrección requerida antes de calcular:</strong> la suma actual es 95,00 %. Jorge comprueba en el registro del caso que la unidad 106 tiene una alícuota de <strong>20,00 %</strong>.
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" id="btn-fix-106" class="btn btn-primary" onclick="fixUnit106ToTwenty()">Corregir unidad 106 a 20,00 %</button>
+                  <button type="button" id="btn-to-step3" class="btn btn-secondary" onclick="attemptGoToStep3()" disabled>Continuar a vista previa del cobro</button>
+                  <button type="button" class="btn btn-ghost" onclick="goToFlowStep(1)">Volver al paso 1</button>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div id="panel-step-3" role="tabpanel" aria-labelledby="tab-step-3" hidden>
+                <h3>Paso 3 · Vista previa del primer cobro (Noviembre 2026)</h3>
+                <p style="color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                  Con el 100,00 % validado, el asistente calcula automáticamente el prorrateo por unidad para <strong id="step3-community-display">Condominio Los Aromos</strong>.
+                </p>
+
+                <div class="grid-3" style="margin-top:var(--space-md);">
+                  <div class="field-group">
+                    <label class="field-label" for="gasto-aseo">Gasto de aseo (CLP)</label>
+                    <input type="number" id="gasto-aseo" class="input-control tabular" value="180000" min="0" step="5000" oninput="recalculatePreviewCharges()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="gasto-mantencion">Gasto de mantención (CLP)</label>
+                    <input type="number" id="gasto-mantencion" class="input-control tabular" value="120000" min="0" step="5000" oninput="recalculatePreviewCharges()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="fecha-vencimiento">Vencimiento del período</label>
+                    <input type="text" id="fecha-vencimiento" class="input-control tabular" value="10/12/2026" readonly>
+                  </div>
+                </div>
+
+                <div class="data-table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Unidades</th>
+                        <th class="num">Alícuota</th>
+                        <th class="num">Cobro por unidad</th>
+                        <th class="num">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>101 a 105 (5 unidades)</td>
+                        <td class="num">16,00 % c/u</td>
+                        <td class="num" id="preview-charge-101">$48.000</td>
+                        <td class="num" id="preview-sub-101">$240.000</td>
+                      </tr>
+                      <tr>
+                        <td>106 (1 unidad)</td>
+                        <td class="num">20,00 %</td>
+                        <td class="num" id="preview-charge-106">$60.000</td>
+                        <td class="num" id="preview-sub-106">$60.000</td>
+                      </tr>
+                      <tr class="total-row">
+                        <td>Total a distribuir (6 unidades · Venc. 10/12/2026)</td>
+                        <td class="num">100,00 %</td>
+                        <td class="num">—</td>
+                        <td class="num" id="preview-total-charge">$300.000</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" onclick="goToFlowStep(4)">Confirmar y emitir primer cobro</button>
+                  <button type="button" class="btn btn-ghost" onclick="goToFlowStep(2)">Volver a alícuotas</button>
+                </div>
+              </div>
+
+              <!-- Step 4 -->
+              <div id="panel-step-4" role="tabpanel" aria-labelledby="tab-step-4" hidden>
+                <h3>Paso 4 · Primer cobro confirmado y aviso al residente (≤ 24 h)</h3>
+                <div class="grid-2" style="margin-top:var(--space-md);">
+                  <div class="status-card" data-status="ok">
+                    <span class="chip">Habilitación completada</span>
+                    <h4 style="margin-top:var(--space-sm);" id="step4-community-title">Condominio Los Aromos · Noviembre 2026</h4>
+                    <div class="hero-metrics" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                      <div class="metric-mini">
+                        <div class="metric-val tabular" id="step4-total-display">$300.000</div>
+                        <div class="metric-lbl">6 unidades con cobro</div>
+                      </div>
+                      <div class="metric-mini">
+                        <div class="metric-val tabular">≤ 24 h</div>
+                        <div class="metric-lbl">Tiempo hasta primer cobro</div>
+                      </div>
+                    </div>
+                    <p style="font-size:0.875rem; color:var(--on-surface-variant); margin-top:var(--space-sm);">
+                      Desde ahora la configuración queda guardada para reutilizarla cada mes en autoservicio, sin volver a cargar las alícuotas.
+                    </p>
+                  </div>
+
+                  <div class="card" style="background:var(--surface-container-low);">
+                    <span class="chip" data-status="info">Vista del residente · Camila (Unidad 106)</span>
+                    <p style="font-size:0.9rem; margin-top:var(--space-sm);">
+                      Camila recibe el aviso por WhatsApp y correo con el detalle claro de su departamento:
+                    </p>
+                    <div class="summary-kv" style="margin-top:var(--space-xs);">
+                      <span>Gasto común nov. 2026 (20,00 %)</span>
+                      <strong class="tabular" id="step4-u106-charge">$60.000</strong>
+                    </div>
+                    <div class="summary-kv">
+                      <span>Cargo opcional por pago en línea (neto)</span>
+                      <span class="tabular">$200 CLP</span>
+                    </div>
+                    <div class="btn-row" style="margin-top:var(--space-sm);">
+                      <button type="button" class="btn btn-secondary" style="min-height:40px; font-size:0.875rem;" onclick="simulateResidentReceipt()">Simular pago y comprobante</button>
+                    </div>
+                    <div id="resident-receipt-msg" class="callout" data-status="ok" hidden role="status" aria-live="polite" style="margin-top:var(--space-sm);">
+                      Comprobante simulado emitido para Unidad 106. Pago conciliado en el panel del comité.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" class="btn btn-ghost" onclick="goToFlowStep(3)">Revisar prorrateo (Paso 3)</button>
+                  <button type="button" class="btn btn-ghost" onclick="resetFlowDemo()">Reiniciar caso Los Aromos</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PRECIOS EN CLP Y SIMULADOR INTERACTIVO -->
+      <section id="precios" class="section" aria-labelledby="titulo-precios">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Tarifas fijas por tamaño de comunidad</p>
+              <h2 id="titulo-precios">Precios claros en pesos chilenos y simulador por cantidad de unidades</h2>
+              <p class="lede">
+                Tres tramos fijos para comunidades de 6 a 60 unidades. Todos los valores publicados son <strong>netos en CLP</strong> (se suma el 19 % de IVA) más un cargo de <strong>$200 CLP netos por cada pago en línea</strong> realizado.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <article class="plan-card" id="plan-card-base" data-active="false">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Plan Base</h3>
+                <span class="chip" data-status="info">6 a 20 unidades</span>
+              </div>
+              <div class="plan-price tabular">$14.990 <span>CLP netos/mes</span></div>
+              <p class="field-hint tabular">IVA 19 %: $2.848 · Total c/IVA: <strong>$17.838/mes</strong></p>
+              <p style="font-size:0.875rem; color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                Habilitación asistida, validación de alícuotas, cobros mensuales y soporte por WhatsApp.
+              </p>
+            </article>
+
+            <article class="plan-card" id="plan-card-comunidad" data-active="true">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Plan Comunidad</h3>
+                <span class="chip" data-status="info">21 a 40 unidades</span>
+              </div>
+              <div class="plan-price tabular">$24.990 <span>CLP netos/mes</span></div>
+              <p class="field-hint tabular">IVA 19 %: $4.748 · Total c/IVA: <strong>$29.738/mes</strong></p>
+              <p style="font-size:0.875rem; color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                Todas las funciones de cobranza, recordatorios automáticos e informes para asamblea.
+              </p>
+            </article>
+
+            <article class="plan-card" id="plan-card-plus" data-active="false">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Plan Plus</h3>
+                <span class="chip" data-status="info">41 a 60 unidades</span>
+              </div>
+              <div class="plan-price tabular">$34.990 <span>CLP netos/mes</span></div>
+              <p class="field-hint tabular">IVA 19 %: $6.648 · Total c/IVA: <strong>$41.638/mes</strong></p>
+              <p style="font-size:0.875rem; color:var(--on-surface-variant); margin-top:var(--space-xs);">
+                Capacidad completa hasta 60 unidades, plantillas Ley 21.442 y trazabilidad multi-rol.
+              </p>
+            </article>
+          </div>
+
+          <div class="sim-panel">
+            <div class="card">
+              <h3>Simulador interactivo de costo mensual</h3>
+              <p class="field-hint" style="margin-top:0.2rem;">
+                Ajusta el tamaño de tu condominio y el porcentaje de vecinos que pagan en línea.
+              </p>
+
+              <div class="btn-row" style="margin-top:var(--space-sm);">
+                <button type="button" class="btn btn-ghost" style="min-height:36px; font-size:0.8125rem; padding:0.3rem 0.65rem;" onclick="applySimPreset(12, 50)">12 unidades (Base)</button>
+                <button type="button" class="btn btn-ghost" style="min-height:36px; font-size:0.8125rem; padding:0.3rem 0.65rem;" onclick="applySimPreset(25, 50)">25 unidades (Comunidad)</button>
+                <button type="button" class="btn btn-ghost" style="min-height:36px; font-size:0.8125rem; padding:0.3rem 0.65rem;" onclick="applySimPreset(50, 60)">50 unidades (Plus)</button>
+              </div>
+
+              <div class="field-group" style="margin-top:var(--space-md);">
+                <label class="field-label" for="sim-units-number">Cantidad de unidades (6 a 60)</label>
+                <div class="slider-row">
+                  <input type="range" id="sim-units-slider" min="6" max="60" value="25" aria-label="Selector deslizante de cantidad de unidades" oninput="syncUnitsFromSlider(this.value)">
+                  <input type="number" id="sim-units-number" class="input-control tabular" min="6" max="60" value="25" oninput="syncUnitsFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="field-group" style="margin-top:var(--space-md);">
+                <label class="field-label" for="sim-online-number">Porcentaje de unidades que pagan en línea (%)</label>
+                <div class="slider-row">
+                  <input type="range" id="sim-online-slider" min="0" max="100" step="5" value="50" aria-label="Selector deslizante de porcentaje de pagos en línea" oninput="syncOnlineFromSlider(this.value)">
+                  <input type="number" id="sim-online-number" class="input-control tabular" min="0" max="100" step="5" value="50" oninput="syncOnlineFromNumber(this.value)">
+                </div>
+                <span class="field-hint">Cada pago en línea tiene un cargo de $200 CLP netos ($238 CLP IVA incl.).</span>
+              </div>
+            </div>
+
+            <div class="status-card" data-status="ok" aria-live="polite">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+                <h3>Resultado estimado para <span id="sim-out-units" class="tabular">25</span> unidades</h3>
+                <span id="sim-out-plan-chip" class="chip" data-status="info">Plan Comunidad</span>
+              </div>
+
+              <div style="margin-top:var(--space-sm);">
+                <div class="summary-kv">
+                  <span>Suscripción mensual neta</span>
+                  <strong class="tabular" id="sim-out-sub-net">$24.990 CLP</strong>
+                </div>
+                <div class="summary-kv">
+                  <span>IVA 19 % sobre suscripción</span>
+                  <span class="tabular" id="sim-out-sub-iva">$4.748 CLP</span>
+                </div>
+                <div class="summary-kv">
+                  <span>Pagos en línea estimados (<span id="sim-out-online-count" class="tabular">13</span> pagos × $200 neto)</span>
+                  <span class="tabular" id="sim-out-tx-net">$2.600 CLP</span>
+                </div>
+                <div class="summary-kv">
+                  <span>IVA 19 % sobre cargos de pago en línea</span>
+                  <span class="tabular" id="sim-out-tx-iva">$494 CLP</span>
+                </div>
+                <div class="summary-kv summary-total">
+                  <span>Total mensual estimado (IVA 19 % incluido)</span>
+                  <span class="tabular" id="sim-out-total-iva">$32.832 CLP</span>
+                </div>
+                <div class="summary-kv">
+                  <span>Costo mensual promedio por unidad (IVA incl.)</span>
+                  <strong class="tabular" id="sim-out-per-unit" style="color:var(--secondary);">$1.313 CLP / unidad</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PRUEBA SOCIAL: PILOTO INICIAL CON 3 COMITÉS -->
+      <section id="piloto" class="section section-wash" aria-labelledby="titulo-piloto">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Validación en terreno</p>
+              <h2 id="titulo-piloto">Piloto inicial con 3 comités y metas de validación operativa</h2>
+              <p class="lede">
+                El plan de prueba evalúa a tres comités voluntarios realizando tareas reales: crear la comunidad, importar sus alícuotas, corregir inconsistencias y emitir el primer gasto común.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <article class="status-card" data-status="ok">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="kicker" style="margin:0;">Autonomía de habilitación</span>
+                <span class="chip">Meta: ≥ 70 %</span>
+              </div>
+              <div class="metric-val tabular" style="font-size:1.75rem; margin-top:var(--space-xs);">≥ 70 %</div>
+              <p style="font-size:0.875rem; color:var(--on-surface-variant);">
+                Habilitación autónoma sin intervención del equipo (al menos 2 de 3 comités completan el caso sin asistencia directa).
+              </p>
+              <div class="range-track" aria-hidden="true">
+                <div class="range-target-band" style="left:70%; width:30%;"></div>
+                <div class="range-fill" style="width:70%;"></div>
+              </div>
+              <p class="field-hint">Franja verde: rango objetivo ≥ 70 %</p>
+            </article>
+
+            <article class="status-card" data-status="ok">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="kicker" style="margin:0;">Velocidad de puesta en marcha</span>
+                <span class="chip">Meta: ≤ 24 h</span>
+              </div>
+              <div class="metric-val tabular" style="font-size:1.75rem; margin-top:var(--space-xs);">≤ 24 h</div>
+              <p style="font-size:0.875rem; color:var(--on-surface-variant);">
+                Tiempo desde la creación de la comunidad hasta la emisión del primer cobro validado (carga objetivo menor a 15 min).
+              </p>
+              <div class="range-track" aria-hidden="true">
+                <div class="range-target-band" style="left:0%; width:55%;"></div>
+                <div class="range-fill" style="width:55%;"></div>
+              </div>
+              <p class="field-hint">Objetivo: emisión dentro de las primeras 24 horas</p>
+            </article>
+
+            <article class="status-card" data-status="ok">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="kicker" style="margin:0;">Satisfacción post cierre</span>
+                <span class="chip">Meta: NPS ≥ 50</span>
+              </div>
+              <div class="metric-val tabular" style="font-size:1.75rem; margin-top:var(--space-xs);">NPS ≥ 50</div>
+              <p style="font-size:0.875rem; color:var(--on-surface-variant);">
+                Índice de recomendación esperado entre presidentes y tesoreros voluntarios tras completar el primer ciclo mensual.
+              </p>
+              <div class="range-track" aria-hidden="true">
+                <div class="range-target-band" style="left:75%; width:25%;"></div>
+                <div class="range-fill" style="width:75%;"></div>
+              </div>
+              <p class="field-hint">Franja verde: zona meta NPS ≥ 50 (escala −100 a +100)</p>
+            </article>
+          </div>
+
+          <div class="card" style="margin-top:var(--space-md);">
+            <h3>Diseño del piloto con 3 comités participantes</h3>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Comité piloto</th>
+                    <th>Perfil observado</th>
+                    <th>Tarea clave evaluada</th>
+                    <th>Criterio de éxito</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Comité 1 (6–20 u.)</td>
+                    <td>Edificio pequeño sin administrador externo</td>
+                    <td>Habilitación asistida e importación de planilla Excel</td>
+                    <td>Completa validación al 100 % y primer cobro en ≤ 24 h</td>
+                  </tr>
+                  <tr>
+                    <td>Comité 2 (21–40 u.)</td>
+                    <td>Condominio con tesorería voluntaria nocturna</td>
+                    <td>Detección y corrección autónoma de alícuota errónea</td>
+                    <td>Resuelve alerta sin requerir soporte en vivo</td>
+                  </tr>
+                  <tr>
+                    <td>Comité 3 (41–60 u.)</td>
+                    <td>Comunidad en transición desde planillas manuales</td>
+                    <td>Emisión de avisos, pago en línea de prueba y comprobante</td>
+                    <td>Ciclo completo de cobro validado y NPS ≥ 50</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. PREGUNTAS FRECUENTES (FAQ) -->
+      <section id="faq" class="section" aria-labelledby="titulo-faq">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Dudas habituales</p>
+              <h2 id="titulo-faq">Preguntas frecuentes de los comités</h2>
+            </div>
+          </div>
+
+          <div class="faq-list">
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faq-ans-1" onclick="toggleFaq(this)">
+                <span>¿Necesitamos formación contable para usar NEXO?</span>
+                <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="faq-ans-1" class="faq-panel">
+                No. Toda la plataforma está redactada en <strong>Lenguaje claro sin tecnicismos</strong> y pensada para presidentes y tesoreros voluntarios. El asistente guía cada paso y valida los porcentajes antes de emitir cobros.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-2" onclick="toggleFaq(this)">
+                <span>¿Qué ocurre si nos equivocamos al cargar las alícuotas desde Excel?</span>
+                <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="faq-ans-2" class="faq-panel" hidden>
+                NEXO bloquea el avance hacia el cálculo del gasto común si la suma de alícuotas es distinta de 100 %. Muestra una alerta clara señalando qué unidad revisar y permite corregir el dato puntual antes de generar los cobros.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-3" onclick="toggleFaq(this)">
+                <span>¿Cuánto demora la habilitación asistida hasta emitir el primer gasto común?</span>
+                <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="faq-ans-3" class="faq-panel" hidden>
+                La meta operativa es emitir el primer cobro en <strong>24 horas o menos</strong> desde el registro inicial. Con la planilla de unidades lista, la carga y validación demora menos de 15 minutos y la configuración queda guardada para los meses siguientes.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-4" onclick="toggleFaq(this)">
+                <span>¿Cómo funcionan los precios en CLP, el IVA y el cargo de $200 CLP por pago en línea?</span>
+                <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="faq-ans-4" class="faq-panel" hidden>
+                Los planes tienen tarifa mensual fija según unidades (Base $14.990, Comunidad $24.990 y Plus $34.990 netos/mes), a la que se suma el 19 % de IVA. Adicionalmente, cada pago realizado mediante pago en línea tiene un cargo de $200 CLP netos ($238 CLP IVA incl.).
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-5" onclick="toggleFaq(this)">
+                <span>¿Qué sucede cuando cambia la directiva del comité?</span>
+                <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="faq-ans-5" class="faq-panel" hidden>
+                Los accesos se administran por rol (comité, tesorería y residente) y toda modificación en cobros, pagos o permisos queda registrada en una bitácora de trazabilidad, evitando pérdida de información al renovar el comité.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 8. PIE DE PÁGINA: CONTACTO, CONSENTIMIENTO, PRIVACIDAD, TÉRMINOS Y CRÉDITOS -->
+    <footer id="contacto" class="site-footer" aria-labelledby="titulo-contacto">
+      <div class="container">
+        <div class="grid-2" style="align-items:start;">
+          <!-- Formulario de contacto con consentimiento explícito -->
+          <section class="card" aria-labelledby="titulo-contacto">
+            <p class="kicker">Contacto y demostración</p>
+            <h2 id="titulo-contacto" style="font-size:1.25rem;">Solicita habilitación asistida para tu comité</h2>
+            <p class="field-hint" style="margin-top:0.25rem;">
+              Completa tus datos. Nunca usaremos casillas premarcadas ni enviaremos comunicaciones sin tu autorización expresa.
+            </p>
+
+            <form id="contact-form" novalidate onsubmit="submitContactForm(event)" style="display:grid; gap:var(--space-sm); margin-top:var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="contact-name">Nombre completo y rol en el comité</label>
+                <input type="text" id="contact-name" class="input-control" required autocomplete="name">
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="contact-email">Correo electrónico</label>
+                  <input type="email" id="contact-email" class="input-control" required autocomplete="email">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="contact-units">Cantidad de unidades (6 a 60)</label>
+                  <input type="number" id="contact-units" class="input-control tabular" min="6" max="60" value="25" required>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="contact-community">Nombre del condominio</label>
+                <input type="text" id="contact-community" class="input-control" required>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="contact-message">Consulta o necesidad principal</label>
+                <textarea id="contact-message" class="textarea-control" rows="2"></textarea>
+              </div>
+
+              <label class="consent-box" for="consent-privacy">
+                <input type="checkbox" id="consent-privacy">
+                <span style="font-size:0.84rem; color:var(--on-surface);">
+                  <strong>Consentimiento explícito:</strong> Autorizo a NEXO | Condominios a recolectar y tratar mi nombre, correo, condominio y cantidad de unidades con el único fin de responder esta solicitud y coordinar una demostración, conforme a la Política de Privacidad (Ley 19.628 y Ley 21.719).
+                </span>
+              </label>
+
+              <div id="contact-feedback" class="callout" hidden role="status" aria-live="polite"></div>
+
+              <div>
+                <button type="submit" class="btn btn-primary">Enviar solicitud con consentimiento</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Política de privacidad y términos -->
+          <div style="display:grid; gap:var(--space-md);">
+            <article class="legal-block" aria-labelledby="titulo-privacidad">
+              <h3 id="titulo-privacidad">Política de Privacidad y Protección de Datos (Ley 19.628 y Ley 21.719)</h3>
+              <p style="margin-top:var(--space-xs);">
+                NEXO | Condominios recolecta exclusivamente los datos necesarios para gestionar la comunidad y responder solicitudes de contacto (nombre, correo, identificación de la comunidad, unidades y registros de pago). Los datos se protegen con cifrado en tránsito y en reposo, acceso segmentado por rol y bitácora de trazabilidad, sin comercialización ni cesión a terceros ajenos a la operación.
+              </p>
+              <p style="margin-top:var(--space-xs);">
+                El titular puede ejercer en todo momento sus derechos de acceso, rectificación, cancelación y oposición en cumplimiento de la <strong>Ley 19.628</strong> sobre Protección de la Vida Privada y los estándares incorporados por la <strong>Ley 21.719</strong>.
+              </p>
+            </article>
+
+            <article class="legal-block" aria-labelledby="titulo-terminos">
+              <h3 id="titulo-terminos">Términos de Servicio y Derecho a Retracto de 10 días (Ley 19.496 y Ley 20.416)</h3>
+              <p style="margin-top:var(--space-xs);">
+                En contrataciones realizadas por medios electrónicos, el contratante cuenta con un <strong>derecho a retracto dentro del plazo de 10 días corridos</strong> contados desde la contratación del servicio (y antes de la prestación íntegra de este), sin expresión de causa ni penalización por terminación anticipada.
+              </p>
+              <p style="margin-top:var(--space-xs);">
+                Se precisa que este resguardo se rige por la <strong>Ley 19.496</strong> sobre Protección de los Derechos de los Consumidores cuando el contratante actúa como consumidor o usuario final, y se extiende conforme a la <strong>Ley 20.416</strong> (Estatuto Pyme) en los casos en que el condominio, comunidad o comité califique como micro o pequeña empresa respecto de actos y contratos celebrados con proveedores.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <div class="footer-credits">
+          NEXO | Condominios · Magíster UCEN · Taller de Marketing (61045) · Diciembre 2026.<br/>
+	Docente	Paulina González Martínez, PhD <br/>
+	  Alumnos: Daniela Vega G. - Marcelo Bizama E. - Helena Alvarado C.<br/>
+	Fuentes de referencia: INE Chile (Censo 2024 · Ficha Región Metropolitana); Ministerio de Vivienda y Urbanismo 	(Ley N° 21.442 de Copropiedad Inmobiliaria); Biblioteca del Congreso Nacional de Chile (Leyes N° 19.496, N°19.628, N° 20.416 y N° 21.719)
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const VAT_RATE = 0.19;
+    const ONLINE_TX_FEE_NET = 200;
+
+    let appState = {
+      flowStep: 1,
+      communityName: `Condominio Los Aromos`,
+      unit106Rate: 15,
+      aseoAmount: 180000,
+      mantencionAmount: 120000,
+      simUnits: 25,
+      simOnlinePct: 50,
+      residentReceiptShown: false
+    };
+
+    function formatCLP(num) {
+      const rounded = Math.round(Number(num) || 0);
+      return `$` + rounded.toLocaleString(`es-CL`);
+    }
+
+    function formatPct(num) {
+      return Number(num).toLocaleString(`es-CL`, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ` %`;
+    }
+
+    function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        window.notebookAppApi.setAppState(appState).catch(function() {});
+      }
+    }
+
+    function focusFlowStart() {
+      goToFlowStep(1);
+      const input = document.getElementById(`flow-community-name`);
+      if (input) {
+        setTimeout(function() { input.focus(); }, 120);
+      }
+    }
+
+    function toggleResource(id, btn) {
+      const target = document.getElementById(id);
+      if (!target || !btn) return;
+      const isHidden = target.hasAttribute(`hidden`);
+      if (isHidden) {
+        target.removeAttribute(`hidden`);
+        btn.setAttribute(`aria-expanded`, `true`);
+        btn.textContent = `Ocultar detalle`;
+      } else {
+        target.setAttribute(`hidden`, ``);
+        btn.setAttribute(`aria-expanded`, `false`);
+        btn.textContent = `Ver detalle del recurso`;
+      }
+    }
+
+    function isStep2Valid() {
+      const total = 80 + Number(appState.unit106Rate);
+      return Math.abs(total - 100) < 0.001;
+    }
+
+    function updateValidationUI() {
+      const rate106 = Number(appState.unit106Rate) || 0;
+      const total = 80 + rate106;
+      const valid = isStep2Valid();
+
+      const totalCell = document.getElementById(`alicuota-total-cell`);
+      const u106Chip = document.getElementById(`u106-status-chip`);
+      const u106Detail = document.getElementById(`u106-detail-text`);
+      const totalChip = document.getElementById(`total-status-chip`);
+      const totalDetail = document.getElementById(`total-detail-text`);
+      const feedback = document.getElementById(`step2-feedback`);
+      const btnStep3 = document.getElementById(`btn-to-step3`);
+      const flowChip = document.getElementById(`flow-validation-chip`);
+
+      if (totalCell) totalCell.textContent = formatPct(total);
+
+      if (valid) {
+        if (u106Chip) { u106Chip.textContent = `Válido`; u106Chip.removeAttribute(`data-status`); }
+        if (u106Detail) u106Detail.textContent = `Alícuota verificada con el registro de copropiedad (20,00 %).`;
+        if (totalChip) { totalChip.textContent = `Válido`; totalChip.removeAttribute(`data-status`); }
+        if (totalDetail) totalDetail.textContent = `Suma exacta de 100,00 %. Listo para calcular el gasto común.`;
+        if (feedback) {
+          feedback.setAttribute(`data-status`, `ok`);
+          feedback.innerHTML = `<strong>Validación aprobada (100,00 %):</strong> la corrección de la unidad 106 dejó la planilla consistente. Ya puedes calcular el primer cobro.`;
+        }
+        if (btnStep3) btnStep3.disabled = false;
+        if (flowChip) {
+          flowChip.removeAttribute(`data-status`);
+          flowChip.textContent = `Alícuotas validadas: 100,00 %`;
+        }
+      } else {
+        const diff = 100 - total;
+        const diffLabel = diff > 0
+          ? `Faltan ${formatPct(diff)} para llegar a 100,00 %.`
+          : `Sobran ${formatPct(Math.abs(diff))} sobre 100,00 %.`;
+
+        if (u106Chip) { u106Chip.textContent = `Revisar`; u106Chip.setAttribute(`data-status`, `alert`); }
+        if (u106Detail) u106Detail.textContent = `Valor actual ${formatPct(rate106)}. ${diffLabel}`;
+        if (totalChip) { totalChip.textContent = `Incompleto`; totalChip.setAttribute(`data-status`, `alert`); }
+        if (totalDetail) totalDetail.textContent = `Debe sumar 100,00 % para habilitar el cobro.`;
+        if (feedback) {
+          feedback.setAttribute(`data-status`, `alert`);
+          feedback.innerHTML = `<strong>Corrección requerida antes de calcular:</strong> la suma actual es ${formatPct(total)}. Jorge comprueba en el registro que la unidad 106 tiene una alícuota de <strong>20,00 %</strong>.`;
+        }
+        if (btnStep3) btnStep3.disabled = true;
+        if (flowChip) {
+          flowChip.setAttribute(`data-status`, `alert`);
+          flowChip.textContent = `Alícuota pendiente: ${formatPct(total)}`;
+        }
+      }
+    }
+
+    function updateFlowCommunityName(val) {
+      const clean = (val || ``).trim() || `Condominio Los Aromos`;
+      appState.communityName = clean;
+      const step3Name = document.getElementById(`step3-community-display`);
+      const step4Name = document.getElementById(`step4-community-title`);
+      if (step3Name) step3Name.textContent = clean;
+      if (step4Name) step4Name.textContent = `${clean} · Noviembre 2026`;
+      persistState();
+    }
+
+    function updateUnit106Rate(val) {
+      const parsed = parseFloat(val);
+      appState.unit106Rate = isNaN(parsed) ? 0 : parsed;
+      updateValidationUI();
+      recalculatePreviewCharges();
+      persistState();
+    }
+
+    function fixUnit106ToTwenty() {
+      appState.unit106Rate = 20;
+      const input = document.getElementById(`input-alicuota-106`);
+      if (input) input.value = 20;
+      updateValidationUI();
+      recalculatePreviewCharges();
+      persistState();
+    }
+
+    function attemptGoToStep3() {
+      if (!isStep2Valid()) {
+        updateValidationUI();
+        return;
+      }
+      goToFlowStep(3);
+    }
+
+    function recalculatePreviewCharges() {
+      const aseoInput = document.getElementById(`gasto-aseo`);
+      const mantInput = document.getElementById(`gasto-mantencion`);
+      const aseo = aseoInput ? Math.max(0, Number(aseoInput.value) || 0) : appState.aseoAmount;
+      const mant = mantInput ? Math.max(0, Number(mantInput.value) || 0) : appState.mantencionAmount;
+
+      appState.aseoAmount = aseo;
+      appState.mantencionAmount = mant;
+      const total = aseo + mant;
+
+      const charge101 = Math.round(total * 0.16);
+      const sub101 = charge101 * 5;
+      const charge106 = total - sub101;
+
+      const elC101 = document.getElementById(`preview-charge-101`);
+      const elS101 = document.getElementById(`preview-sub-101`);
+      const elC106 = document.getElementById(`preview-charge-106`);
+      const elS106 = document.getElementById(`preview-sub-106`);
+      const elTot = document.getElementById(`preview-total-charge`);
+      const elS4Tot = document.getElementById(`step4-total-display`);
+      const elS4U106 = document.getElementById(`step4-u106-charge`);
+
+      if (elC101) elC101.textContent = formatCLP(charge101);
+      if (elS101) elS101.textContent = formatCLP(sub101);
+      if (elC106) elC106.textContent = formatCLP(charge106);
+      if (elS106) elS106.textContent = formatCLP(charge106);
+      if (elTot) elTot.textContent = formatCLP(total);
+      if (elS4Tot) elS4Tot.textContent = formatCLP(total);
+      if (elS4U106) elS4U106.textContent = formatCLP(charge106);
+      persistState();
+    }
+
+    function goToFlowStep(stepNum) {
+      const targetStep = Number(stepNum);
+      if (targetStep >= 3 && !isStep2Valid()) {
+        appState.flowStep = 2;
+      } else {
+        appState.flowStep = targetStep;
+      }
+
+      const active = appState.flowStep;
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`panel-step-${i}`);
+        const tab = document.getElementById(`tab-step-${i}`);
+        if (panel) {
+          if (i === active) panel.removeAttribute(`hidden`);
+          else panel.setAttribute(`hidden`, ``);
+        }
+        if (tab) {
+          tab.setAttribute(`aria-selected`, i === active ? `true` : `false`);
+          if (i < active) tab.setAttribute(`data-done`, `true`);
+          else tab.removeAttribute(`data-done`);
+        }
+      }
+
+      const indicator = document.getElementById(`flow-step-indicator`);
+      if (indicator) {
+        indicator.textContent = `Asistente de habilitación · Paso ${active} de 4`;
+      }
+      persistState();
+    }
+
+    function handleStepperKey(event, currentStep) {
+      if (event.key === `ArrowRight`) {
+        event.preventDefault();
+        const next = currentStep < 4 ? currentStep + 1 : 1;
+        const tab = document.getElementById(`tab-step-${next}`);
+        if (tab) tab.focus();
+      } else if (event.key === `ArrowLeft`) {
+        event.preventDefault();
+        const prev = currentStep > 1 ? currentStep - 1 : 4;
+        const tab = document.getElementById(`tab-step-${prev}`);
+        if (tab) tab.focus();
+      }
+    }
+
+    function simulateResidentReceipt() {
+      appState.residentReceiptShown = true;
+      const msg = document.getElementById(`resident-receipt-msg`);
+      if (msg) msg.removeAttribute(`hidden`);
+      persistState();
+    }
+
+    function resetFlowDemo() {
+      appState.flowStep = 1;
+      appState.communityName = `Condominio Los Aromos`;
+      appState.unit106Rate = 15;
+      appState.aseoAmount = 180000;
+      appState.mantencionAmount = 120000;
+      appState.residentReceiptShown = false;
+
+      const cInput = document.getElementById(`flow-community-name`);
+      const u106Input = document.getElementById(`input-alicuota-106`);
+      const aseoInput = document.getElementById(`gasto-aseo`);
+      const mantInput = document.getElementById(`gasto-mantencion`);
+      const receiptMsg = document.getElementById(`resident-receipt-msg`);
+
+      if (cInput) cInput.value = `Condominio Los Aromos`;
+      if (u106Input) u106Input.value = 15;
+      if (aseoInput) aseoInput.value = 180000;
+      if (mantInput) mantInput.value = 120000;
+      if (receiptMsg) receiptMsg.setAttribute(`hidden`, ``);
+
+      updateFlowCommunityName(`Condominio Los Aromos`);
+      updateValidationUI();
+      recalculatePreviewCharges();
+      goToFlowStep(1);
+    }
+
+    /* Pricing Simulator */
+    function getPlanForUnits(units) {
+      if (units <= 20) return { id: `base`, name: `Plan Base`, net: 14990 };
+      if (units <= 40) return { id: `comunidad`, name: `Plan Comunidad`, net: 24990 };
+      return { id: `plus`, name: `Plan Plus`, net: 34990 };
+    }
+
+    function syncUnitsFromSlider(val) {
+      const clamped = Math.min(60, Math.max(6, parseInt(val, 10) || 6));
+      const numEl = document.getElementById(`sim-units-number`);
+      if (numEl) numEl.value = clamped;
+      appState.simUnits = clamped;
+      updatePricingSimulator();
+    }
+
+    function syncUnitsFromNumber(val) {
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed)) return;
+      const clamped = Math.min(60, Math.max(6, parsed));
+      const sliderEl = document.getElementById(`sim-units-slider`);
+      if (sliderEl) sliderEl.value = clamped;
+      appState.simUnits = clamped;
+      updatePricingSimulator();
+    }
+
+    function syncOnlineFromSlider(val) {
+      const clamped = Math.min(100, Math.max(0, parseInt(val, 10) || 0));
+      const numEl = document.getElementById(`sim-online-number`);
+      if (numEl) numEl.value = clamped;
+      appState.simOnlinePct = clamped;
+      updatePricingSimulator();
+    }
+
+    function syncOnlineFromNumber(val) {
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed)) return;
+      const clamped = Math.min(100, Math.max(0, parsed));
+      const sliderEl = document.getElementById(`sim-online-slider`);
+      if (sliderEl) sliderEl.value = clamped;
+      appState.simOnlinePct = clamped;
+      updatePricingSimulator();
+    }
+
+    function applySimPreset(units, onlinePct) {
+      appState.simUnits = units;
+      appState.simOnlinePct = onlinePct;
+      const uSlider = document.getElementById(`sim-units-slider`);
+      const uNum = document.getElementById(`sim-units-number`);
+      const oSlider = document.getElementById(`sim-online-slider`);
+      const oNum = document.getElementById(`sim-online-number`);
+      if (uSlider) uSlider.value = units;
+      if (uNum) uNum.value = units;
+      if (oSlider) oSlider.value = onlinePct;
+      if (oNum) oNum.value = onlinePct;
+      updatePricingSimulator();
+    }
+
+    function updatePricingSimulator() {
+      const units = Math.min(60, Math.max(6, Number(appState.simUnits) || 25));
+      const onlinePct = Math.min(100, Math.max(0, Number(appState.simOnlinePct) || 0));
+      const plan = getPlanForUnits(units);
+
+      const subNet = plan.net;
+      const subIva = Math.round(subNet * VAT_RATE);
+      const onlineCount = Math.round(units * (onlinePct / 100));
+      const txNet = onlineCount * ONLINE_TX_FEE_NET;
+      const txIva = Math.round(txNet * VAT_RATE);
+      const totalWithIva = subNet + subIva + txNet + txIva;
+      const perUnit = Math.round(totalWithIva / units);
+
+      const cardBase = document.getElementById(`plan-card-base`);
+      const cardCom = document.getElementById(`plan-card-comunidad`);
+      const cardPlus = document.getElementById(`plan-card-plus`);
+      if (cardBase) cardBase.setAttribute(`data-active`, plan.id === `base` ? `true` : `false`);
+      if (cardCom) cardCom.setAttribute(`data-active`, plan.id === `comunidad` ? `true` : `false`);
+      if (cardPlus) cardPlus.setAttribute(`data-active`, plan.id === `plus` ? `true` : `false`);
+
+      const setEl = function(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      setEl(`sim-out-units`, String(units));
+      setEl(`sim-out-plan-chip`, plan.name);
+      setEl(`sim-out-sub-net`, `${formatCLP(subNet)} CLP`);
+      setEl(`sim-out-sub-iva`, `${formatCLP(subIva)} CLP`);
+      setEl(`sim-out-online-count`, String(onlineCount));
+      setEl(`sim-out-tx-net`, `${formatCLP(txNet)} CLP`);
+      setEl(`sim-out-tx-iva`, `${formatCLP(txIva)} CLP`);
+      setEl(`sim-out-total-iva`, `${formatCLP(totalWithIva)} CLP`);
+      setEl(`sim-out-per-unit`, `${formatCLP(perUnit)} CLP / unidad`);
+
+      persistState();
+    }
+
+    /* FAQ Accordion */
+    function toggleFaq(btn) {
+      if (!btn) return;
+      const panelId = btn.getAttribute(`aria-controls`);
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
+      const expanded = btn.getAttribute(`aria-expanded`) === `true`;
+      btn.setAttribute(`aria-expanded`, expanded ? `false` : `true`);
+      if (expanded) panel.setAttribute(`hidden`, ``);
+      else panel.removeAttribute(`hidden`);
+    }
+
+    /* Contact Form with explicit unchecked consent */
+    function submitContactForm(event) {
+      event.preventDefault();
+      const nameEl = document.getElementById(`contact-name`);
+      const emailEl = document.getElementById(`contact-email`);
+      const unitsEl = document.getElementById(`contact-units`);
+      const commEl = document.getElementById(`contact-community`);
+      const consentEl = document.getElementById(`consent-privacy`);
+      const feedback = document.getElementById(`contact-feedback`);
+
+      if (!feedback) return;
+      feedback.removeAttribute(`hidden`);
+
+      const nameVal = nameEl ? nameEl.value.trim() : ``;
+      const emailVal = emailEl ? emailEl.value.trim() : ``;
+      const unitsVal = unitsEl ? parseInt(unitsEl.value, 10) : 0;
+      const commVal = commEl ? commEl.value.trim() : ``;
+      const consented = consentEl ? consentEl.checked : false;
+
+      if (!nameVal || !emailVal || emailVal.indexOf(`@`) === -1 || !commVal || isNaN(unitsVal) || unitsVal < 6 || unitsVal > 60) {
+        feedback.setAttribute(`data-status`, `alert`);
+        feedback.textContent = `Revisa los campos obligatorios: ingresa tu nombre, un correo válido, el nombre del condominio y una cantidad entre 6 y 60 unidades.`;
+        return;
+      }
+
+      if (!consented) {
+        feedback.setAttribute(`data-status`, `alert`);
+        feedback.textContent = `Debes marcar la casilla de consentimiento explícito para autorizar el tratamiento de tus datos conforme a la Ley 19.628 y la Ley 21.719.`;
+        if (consentEl) consentEl.focus();
+        return;
+      }
+
+      const plan = getPlanForUnits(unitsVal);
+      feedback.setAttribute(`data-status`, `ok`);
+      feedback.textContent = `Solicitud registrada en esta demostración para ${commVal} (${unitsVal} unidades · ${plan.name}). Consentimiento explícito validado; no se enviaron datos fuera de tu navegador.`;
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+          }
+        } catch (e) {}
+      }
+
+      const cInput = document.getElementById(`flow-community-name`);
+      const u106Input = document.getElementById(`input-alicuota-106`);
+      const aseoInput = document.getElementById(`gasto-aseo`);
+      const mantInput = document.getElementById(`gasto-mantencion`);
+      const receiptMsg = document.getElementById(`resident-receipt-msg`);
+
+      if (cInput) cInput.value = appState.communityName;
+      if (u106Input) u106Input.value = appState.unit106Rate;
+      if (aseoInput) aseoInput.value = appState.aseoAmount;
+      if (mantInput) mantInput.value = appState.mantencionAmount;
+      if (receiptMsg && appState.residentReceiptShown) receiptMsg.removeAttribute(`hidden`);
+
+      const uSlider = document.getElementById(`sim-units-slider`);
+      const uNum = document.getElementById(`sim-units-number`);
+      const oSlider = document.getElementById(`sim-online-slider`);
+      const oNum = document.getElementById(`sim-online-number`);
+      if (uSlider) uSlider.value = appState.simUnits;
+      if (uNum) uNum.value = appState.simUnits;
+      if (oSlider) oSlider.value = appState.simOnlinePct;
+      if (oNum) oNum.value = appState.simOnlinePct;
+
+      updateFlowCommunityName(appState.communityName);
+      updateValidationUI();
+      recalculatePreviewCharges();
+      goToFlowStep(appState.flowStep);
+      updatePricingSimulator();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
